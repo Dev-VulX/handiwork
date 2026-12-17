@@ -689,12 +689,19 @@ function HW:UpdateMinimapButton()
     border:SetPoint("TOPLEFT")
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 
+    -- Sit on the minimap's rim like the other buttons, whatever size the minimap is
+    -- (WoW Forever's minimap is bigger than the old 140, so a fixed 80 landed inside the map).
     local function Place()
       local a = math.rad(HandiworkDB.minimapAngle or 200)
+      local w = Minimap:GetWidth() or 0
+      if w < 100 then w = 140 end
+      local r = (w / 2) + 14
       mmb:ClearAllPoints()
-      mmb:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * 80, math.sin(a) * 80)
+      mmb:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
     end
     Place()
+    Minimap:HookScript("OnSizeChanged", function() Place() end)
+    C_Timer.After(1, Place)  -- the minimap can settle its size a moment after loading
     mmb:RegisterForDrag("LeftButton")
     mmb:SetScript("OnDragStart", function(self)
       self:SetScript("OnUpdate", function()

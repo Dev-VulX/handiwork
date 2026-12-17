@@ -2,7 +2,7 @@
 ## Title: Handiwork
 ## Notes: Your professions on every character: tracking, skill levels, recipes and cooldowns.
 ## Author: Dave
-## Version: 0.2.0
+## Version: 0.2.1
 ## SavedVariables: HandiworkDB
 ## SavedVariablesPerCharacter: HandiworkCharDB
 ## IconTexture: Interface\Icons\Trade_Herbalism
