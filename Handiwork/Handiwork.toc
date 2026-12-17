@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Handiwork
-## Notes: Your professions on every character: tracking, recipes, a crafting queue and shopping list, smelt or sell, cooldowns and alerts.
+## Notes: Your professions on every character: tracking, recipes, a crafting queue and shopping list, leveling routes, smelt or sell, gathering stats, cooldowns and alerts.
 ## Author: Dave
-## Version: 0.3.0
+## Version: 0.4.0
 ## SavedVariables: HandiworkDB
 ## SavedVariablesPerCharacter: HandiworkCharDB
 ## IconTexture: Interface\Icons\Trade_Herbalism
@@ -15,5 +15,7 @@ Market.lua
 Tracking.lua
 UI.lua
 Planner.lua
+Leveling.lua
 Smelting.lua
+Gathering.lua
 Extras.lua

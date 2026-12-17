@@ -102,6 +102,11 @@ function HW:ScanRecipes()
       local r = self:Recipe(id)
       r.name, r.icon, r.line, r.cat = info.name, info.icon, line, info.categoryID
       r.gather = info.isGatheringRecipe or nil
+      -- for the leveling route: where it turns gray, and how many points a craft can give
+      local gray = Plain(info.maxTrivialLevel)
+      if gray and gray > 0 then r.gray = gray end
+      r.skillUps = Plain(info.numSkillUps) or r.skillUps
+      r.sourceType = Plain(info.sourceType) or r.sourceType
       if not r.reagents then
         local s = TS("GetRecipeSchematic", id, false)
         if s then

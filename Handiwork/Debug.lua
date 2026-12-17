@@ -6,7 +6,7 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.3.0"
+HW.VERSION = "0.4.0"
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")
@@ -83,6 +83,14 @@ function HW:Report()
   if self.DataReport then add(self:DataReport()) end
   if self.MarketReport then add(self:MarketReport()) end
   if self.ExtrasReport then add(self:ExtrasReport()) end
+  if self.GatherReport then add(self:GatherReport()) end
+  if HandiworkDB and HandiworkDB.recipes then
+    local n, g = 0, 0
+    for _, r in pairs(HandiworkDB.recipes) do n = n + 1; if r.gray then g = g + 1 end end
+    local t = 0
+    for _ in pairs(HandiworkDB.trainer or {}) do t = t + 1 end
+    add(("Leveling data: %d of %d recipes have a gray level; %d trainer recipes remembered."):format(g, n, t))
+  end
   add("")
   add("--- Log (newest last) ---")
   for _, line in ipairs((HandiworkDB and HandiworkDB.log) or {}) do add(line) end

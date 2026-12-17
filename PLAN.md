@@ -30,11 +30,18 @@ Status: **built** = in the add-on, **tested** = Dave has seen it work in WoW For
 | Trainer: remembers what's waiting, Learn all button | built |
 | Stashwise API: item counts across alts (Stashwise 0.4.4) | built |
 
-## Batch 2 (next)
-- Leveling route to the next goal (75 / 150 / 225 / 300): cheapest path, shopping list, buy or farm, spare-materials buffer.
-- Better recipe sources: vendor names and places, drops, quests (needs Forever recipe data).
-- Gathering: skill needed on node and beast tooltips; session nodes and gold per hour.
-- "What your crafters need from this zone" (herbs for Teren's alchemy and so on).
+## Batch 2 (0.4.0)
+| Feature | Status |
+|---|---|
+| Leveling tab: cheapest route to 75 / 150 / 225 / 300, steps with crafts and cost | built |
+| Buy or Farm mode, +10% spare, Add to queue (then shopping list and Auctionator in the Planner) | built |
+| Trainer remembers every recipe's skill and cost; Recipes tab shows it on missing recipes | built |
+| Node tooltips: herb and ore skill, colored against yours; Skinning on dead beasts | built |
+| Gathering tab: session nodes, per hour, items and gold per hour | built |
+| Remembers what you gather in each zone; "your queue still needs" with where you found it | built |
+
+Notes: the route uses the game's gray level for each recipe and the trainer's learn level;
+yellow is estimated halfway. Vendor and drop recipes join the route once learned.
 
 ## Batch 3
 - Enchanting: disenchant preview, disenchant or sell.

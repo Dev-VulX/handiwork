@@ -125,7 +125,7 @@ HW.ui = { MakeFrame = MakeFrame, Text = Text, Button = Button, Dropdown = Dropdo
 -- ---------------- main window
 
 local win, panels, tabs = nil, {}, {}
-local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Planner", "Smelting", "Cooldowns" }
+local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Planner", "Leveling", "Smelting", "Gathering", "Cooldowns" }
 
 local function ShowTab(i)
   HandiworkDB.tab = i
@@ -138,7 +138,7 @@ local BuildTracking, BuildCharacters, BuildRecipes, BuildCooldowns
 
 local function BuildWindow()
   win = MakeFrame("Frame", "HandiworkFrame", UIParent, { "ButtonFrameTemplate", "PortraitFrameTemplate", "BasicFrameTemplateWithInset" })
-  win:SetSize(720, 520)
+  win:SetSize(780, 540)
   win:SetPoint("CENTER")
   win:SetFrameStrata("HIGH")
   win:SetToplevel(true)
@@ -203,8 +203,10 @@ local function BuildWindow()
   BuildCharacters(panels[2])
   BuildRecipes(panels[3])
   HW.BuildPlanner(panels[4])
-  HW.BuildSmelting(panels[5])
-  BuildCooldowns(panels[6])
+  HW.BuildLeveling(panels[5])
+  HW.BuildSmelting(panels[6])
+  HW.BuildGathering(panels[7])
+  BuildCooldowns(panels[8])
 
   -- always-there buttons at the bottom
   local dbg = Button(win, "Debug log", 100)
@@ -498,6 +500,8 @@ function BuildRecipes(p)
     r.name:SetTextColor(col[1], col[2], col[3])
     if d.missing then
       local src = (d.r.source or "Where to get it: open the recipe in your profession window once."):gsub("|n", "  "):gsub("\n", "  ")
+      local tr = HW.TrainerRecipe and HW:TrainerRecipe(d.r.name)
+      if tr then src = ("|cff40ff40Trainer: skill %d, %s|r   "):format(tr.skill or 0, HW:Money(tr.cost)) .. src end
       r.line2:SetText(src)
       r.right:SetText("")
     else
@@ -617,7 +621,8 @@ end
 -- ---------------- refresh
 
 local REFRESH = { RefreshTracking, RefreshCharacters, RefreshRecipes,
-  function() HW.RefreshPlanner() end, function() HW.RefreshSmelting() end, RefreshCooldowns }
+  function() HW.RefreshPlanner() end, function() HW.RefreshLeveling() end,
+  function() HW.RefreshSmelting() end, function() HW.RefreshGathering() end, RefreshCooldowns }
 function HW:RefreshUI()
   if not win or not win:IsShown() then return end
   local i = HandiworkDB.tab or 1

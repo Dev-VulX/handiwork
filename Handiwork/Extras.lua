@@ -200,16 +200,32 @@ local function TrainerAPI()
 end
 
 local learnBtn
+-- Every recipe the trainer offers, learned or not, is remembered with the skill it needs and its cost,
+-- so the leveling route knows what you can learn and when. Keyed by lower-case recipe name.
+function HW:TrainerRecipe(name)
+  return name and HandiworkDB.trainer and HandiworkDB.trainer[name:lower()]
+end
+
 local function TrainerServices()
   local list = {}
   local n = GetNumTrainerServices() or 0
+  HandiworkDB.trainer = HandiworkDB.trainer or {}
+  local saved = 0
   for i = 1, n do
     local name, _, kind = GetTrainerServiceInfo(i)
+    local cost = GetTrainerServiceCost and GetTrainerServiceCost(i) or 0
+    if name and kind ~= "header" then
+      local skillName, rank
+      if GetTrainerServiceSkillReq then skillName, rank = GetTrainerServiceSkillReq(i) end
+      local level = GetTrainerServiceLevelReq and GetTrainerServiceLevelReq(i) or nil
+      HandiworkDB.trainer[name:lower()] = { skill = tonumber(rank) or 0, cost = cost or 0, level = level, prof = skillName }
+      saved = saved + 1
+    end
     if kind == "available" then
-      local cost = GetTrainerServiceCost and GetTrainerServiceCost(i) or 0
       list[#list + 1] = { i = i, name = name, cost = cost or 0 }
     end
   end
+  HW:Log(("Trainer: remembered %d recipes with their skill and cost."):format(saved))
   return list
 end
 

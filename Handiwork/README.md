@@ -6,7 +6,7 @@ Download the newest zip from Releases and unzip it into
 
 Open it from the minimap button (right-click for the debug log) or the add-on button by the minimap.
 
-## Tabs (0.3.0)
+## Tabs (0.4.0)
 
 **Tracking:** keeps your gathering tracking turned on.
 - Picks it from your professions on its own (Find Herbs for herbalists, Find Minerals for miners).
@@ -26,6 +26,16 @@ and every missing recipe with the game's own "where to get it" text.
 - Craft next makes the first thing you can make right now (open that profession's window first).
 - Shopping list for the whole queue: what you need, what your characters hold, what to buy, and the cost.
 - Send to Auctionator makes a "Handiwork queue" shopping list at the auction house.
+
+**Leveling:** the cheapest way from your skill now to 75, 150, 225 or 300.
+- Steps like "90-130: Elixir of Wisdom, 102 crafts", using recipes you know and ones your trainer teaches.
+- Buy everything, or Farm what I can (herbs, ore, leather, cloth and meat left for you to gather).
+- +10% spare for the crafts that don't give a point. Add to queue sends it all to the Planner.
+- Open the profession window and the trainer once so it knows each recipe's skill range.
+
+**Gathering:** nodes and gold per hour this session, what you've gathered in this zone, and the
+gathered items your queue still needs, with the zones you've found them in.
+Herb and ore tooltips show the skill they need; dead beasts show the Skinning they need.
 
 **Smelting:** smelt or sell? Compares ore and bar prices for everything your miners can smelt,
 counts the ore on all your characters, and flags smelts that still give skill-ups.
