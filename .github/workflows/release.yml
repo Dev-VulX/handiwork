@@ -1,0 +1,34 @@
+name: Package add-on
+# Every push to main builds Handiwork.zip with the Handiwork folder at the top,
+# so people can unzip it straight into Interface\AddOns, and attaches it to a release.
+on:
+  push:
+    branches: [main]
+    paths: ['Handiwork/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip
+        run: |
+          VERSION=$(grep -m1 '^## Version:' Handiwork/Handiwork.toc | sed 's/## Version: *//' | tr -d '\r')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          zip -qr Handiwork.zip Handiwork -x '*.DS_Store'
+          # WowUp picks the zip whose name ends in the game version, so Forever gets its own copy.
+          # WowUp also shows the file name as the version, so the version goes in the name or it never sees updates.
+          cp Handiwork.zip "Handiwork-$VERSION-forever.zip"
+          unzip -l Handiwork.zip | head -5
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Handiwork.zip "Handiwork-$VERSION-forever.zip" --clobber
+          else
+            gh release create "$TAG" Handiwork.zip "Handiwork-$VERSION-forever.zip" --title "Handiwork $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
+          fi

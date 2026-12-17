@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Handiwork
+## Notes: Your professions, made easier. Keeps your gathering tracking turned on.
+## Author: Dave
+## Version: 0.1.0
+## SavedVariables: HandiworkDB
+## SavedVariablesPerCharacter: HandiworkCharDB
+## IconTexture: Interface\Icons\Trade_Herbalism
+## AddonCompartmentFunc: Handiwork_OnCompartmentClick
+
+Debug.lua
+Tracking.lua
+UI.lua
