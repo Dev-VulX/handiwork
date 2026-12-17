@@ -6,7 +6,7 @@ Download the newest zip from Releases and unzip it into
 
 Open it from the minimap button (right-click for the debug log) or the add-on button by the minimap.
 
-## Tabs (0.4.0)
+## Tabs (0.5.0)
 
 **Tracking:** keeps your gathering tracking turned on.
 - Picks it from your professions on its own (Find Herbs for herbalists, Find Minerals for miners).
@@ -40,8 +40,18 @@ Herb and ore tooltips show the skill they need; dead beasts show the Skinning th
 **Smelting:** smelt or sell? Compares ore and bar prices for everything your miners can smelt,
 counts the ore on all your characters, and flags smelts that still give skill-ups.
 
+**Professions:** a section for each profession.
+- Enchanting: what everything in your bags disenchants into, worth vs. selling, and a Disenchant button.
+  Item tooltips show what an item disenchants into (when one of your characters enchants).
+- Alchemy: the Philosopher's Stone (recipe, reagents, who has one) and transmute timers.
+- Engineering: your gadgets, bombs and bots, and a movable gadget bar.
+- Fishing: a fishing bar with Cast, your best lure and a gear swap; warns when the pole has no lure.
+  Key Bindings > Handiwork has Cast fishing and Put a lure on your pole.
+- Cooking: what you can cook now, buff foods first. First Aid: bandages and the cloth you hold.
+
 **Cooldowns:** transmutes and other recipe cooldowns, plus long spell cooldowns
-(Repair All, camp features, the Legacy skill bump), for every character, with time left.
+(Repair All, camp features, the Legacy skill bump), for every character, with time left. At a mailbox, "Mail reagents" fills in a letter to the
+alt with the cooldown; you check it and click Send.
 
 **Also:** a small skill bar with points gained this session, alerts when a cooldown is ready or
 you have everything for something in the queue, and a Learn all button at profession trainers.

@@ -43,14 +43,20 @@ Status: **built** = in the add-on, **tested** = Dave has seen it work in WoW For
 Notes: the route uses the game's gray level for each recipe and the trainer's learn level;
 yellow is estimated halfway. Vendor and drop recipes join the route once learned.
 
-## Batch 3
-- Enchanting: disenchant preview, disenchant or sell.
-- Alchemy: Philosopher's Stone steps.
-- Engineering: gadget button bar with cooldowns.
-- Fishing: easy cast, lure reminder, pole and gear swap.
-- Cooking: buff foods, what you can cook from your bags.
-- First Aid: bandages from the cloth you hold.
-- Cooldowns: mail the reagents to the alt with the cooldown.
+## Batch 3 (0.5.0)
+| Feature | Status |
+|---|---|
+| Professions tab, one section per profession | built |
+| Enchanting: disenchant preview on tooltips; bag list with disenchant or sell, Disenchant button | built |
+| Alchemy: Philosopher's Stone (recipe, reagents, who knows it, who has one), transmute timers | built |
+| Engineering: gadget list and movable gadget bar with cooldowns | built |
+| Fishing: fishing bar (Cast, best lure, gear swap), no-lure warning, key bindings | built |
+| Cooking: what you can cook now, buff foods first, Queue button | built |
+| First Aid: bandages you can make, cloth on all characters | built |
+| Cooldowns: Mail reagents to the alt with the cooldown (fills Send Mail, you click Send) | built |
+
+Not built: Philosopher's Stone upgrade ranks. No source confirms Forever has them; the
+recipe pages show the classic single recipe (Alchemy 225).
 
 ## Left out on purpose
 World maps and farm routes (Gather Forever), guild crafter list (Last Watch add-on), auction scanning (Auctionator).

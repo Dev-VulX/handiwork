@@ -1,0 +1,6 @@
+<Bindings>
+	<Binding name="CLICK HandiworkFishCast:LeftButton" header="HANDIWORK" category="ADDONS">
+	</Binding>
+	<Binding name="CLICK HandiworkFishLure:LeftButton" category="ADDONS">
+	</Binding>
+</Bindings>

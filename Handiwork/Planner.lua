@@ -352,6 +352,18 @@ function HW.RefreshPlanner()
   P.send:SetEnabled(nBuy > 0)
 end
 
+-- Open the Planner on one profession (by name, e.g. "alchemy") and sort.
+function HW:ShowInPlanner(word, sort)
+  P.line = "all"
+  for _, c in ipairs(self:Characters()) do
+    for line, pf in pairs(c.profs or {}) do
+      if (pf.name or ""):lower():find(word, 1, true) then P.line = line end
+    end
+  end
+  P.sort = sort or P.sort
+  self:OpenTab(4)
+end
+
 -- ---------- Craft next
 
 function HW:CraftNext()

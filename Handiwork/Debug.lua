@@ -6,7 +6,7 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.4.0"
+HW.VERSION = "0.5.0"
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")
@@ -84,6 +84,7 @@ function HW:Report()
   if self.MarketReport then add(self:MarketReport()) end
   if self.ExtrasReport then add(self:ExtrasReport()) end
   if self.GatherReport then add(self:GatherReport()) end
+  if self.BarsReport then add(self:BarsReport()) end
   if HandiworkDB and HandiworkDB.recipes then
     local n, g = 0, 0
     for _, r in pairs(HandiworkDB.recipes) do n = n + 1; if r.gray then g = g + 1 end end

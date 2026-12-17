@@ -125,9 +125,15 @@ HW.ui = { MakeFrame = MakeFrame, Text = Text, Button = Button, Dropdown = Dropdo
 -- ---------------- main window
 
 local win, panels, tabs = nil, {}, {}
-local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Planner", "Leveling", "Smelting", "Gathering", "Cooldowns" }
+local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Planner", "Leveling", "Smelting", "Gathering", "Professions", "Cooldowns" }
 
-local function ShowTab(i)
+local ShowTab
+function HW:OpenTab(i)
+  if not win then self:Toggle() elseif not win:IsShown() then win:Show() end
+  ShowTab(i)
+end
+
+function ShowTab(i)
   HandiworkDB.tab = i
   for n, p in ipairs(panels) do p:SetShown(n == i) end
   if PanelTemplates_SetTab then pcall(PanelTemplates_SetTab, win, i) end
@@ -138,7 +144,7 @@ local BuildTracking, BuildCharacters, BuildRecipes, BuildCooldowns
 
 local function BuildWindow()
   win = MakeFrame("Frame", "HandiworkFrame", UIParent, { "ButtonFrameTemplate", "PortraitFrameTemplate", "BasicFrameTemplateWithInset" })
-  win:SetSize(780, 540)
+  win:SetSize(840, 540)
   win:SetPoint("CENTER")
   win:SetFrameStrata("HIGH")
   win:SetToplevel(true)
@@ -206,7 +212,8 @@ local function BuildWindow()
   HW.BuildLeveling(panels[5])
   HW.BuildSmelting(panels[6])
   HW.BuildGathering(panels[7])
-  BuildCooldowns(panels[8])
+  HW.BuildSections(panels[8])
+  BuildCooldowns(panels[9])
 
   -- always-there buttons at the bottom
   local dbg = Button(win, "Debug log", 100)
@@ -581,11 +588,17 @@ function BuildCooldowns(p)
     r.name = Text(r); r.name:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
     r.who = Text(r, "GameFontHighlightSmall"); r.who:SetPoint("LEFT", 300, 0)
     r.left = Text(r); r.left:SetPoint("RIGHT", -8, 0)
+    r.mail = Button(r, "Mail reagents", 110); r.mail:SetPoint("RIGHT", -80, 0)
+    r.mail:SetScript("OnClick", function(self)
+      local dd = self:GetParent().data
+      HW:MailReagents(dd.c.name, dd.recipeID, 1)
+    end)
   end, function(r, d)
     r.icon:SetTexture(d.cd.icon or 134400)
     r.name:SetText(d.cd.name or "?")
     r.who:SetText(ClassColored(d.c.name, d.c.class))
     r.left:SetText(TimeLeft(d.cd.readyAt - time()))
+    r.mail:SetShown(d.recipeID and d.c.name ~= UnitName("player") and HW:MailboxOpen() and true or false)
   end)
   cds.list.frame:SetPoint("TOPLEFT", 0, -40)
   cds.list.frame:SetPoint("BOTTOMRIGHT", -26, 24)
@@ -611,7 +624,9 @@ end
 local function RefreshCooldowns()
   local data = {}
   for _, c in ipairs(HW:Characters()) do
-    for _, cd in pairs(c.cooldowns or {}) do data[#data + 1] = { c = c, cd = cd } end
+    for key, cd in pairs(c.cooldowns or {}) do
+      data[#data + 1] = { c = c, cd = cd, recipeID = tonumber(tostring(key):match("^r(%d+)$")) }
+    end
   end
   table.sort(data, function(a, b) return a.cd.readyAt < b.cd.readyAt end)
   cds.list:SetData(data)
@@ -622,7 +637,7 @@ end
 
 local REFRESH = { RefreshTracking, RefreshCharacters, RefreshRecipes,
   function() HW.RefreshPlanner() end, function() HW.RefreshLeveling() end,
-  function() HW.RefreshSmelting() end, function() HW.RefreshGathering() end, RefreshCooldowns }
+  function() HW.RefreshSmelting() end, function() HW.RefreshGathering() end, function() HW.RefreshSections() end, RefreshCooldowns }
 function HW:RefreshUI()
   if not win or not win:IsShown() then return end
   local i = HandiworkDB.tab or 1
