@@ -6,7 +6,7 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.2.0"
+HW.VERSION = "0.3.0"
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")
@@ -81,6 +81,8 @@ function HW:Report()
   add("Character: " .. (UnitName("player") or "?") .. " (" .. tostring(class) .. ")")
   if self.TrackingReport then add(self:TrackingReport()) end
   if self.DataReport then add(self:DataReport()) end
+  if self.MarketReport then add(self:MarketReport()) end
+  if self.ExtrasReport then add(self:ExtrasReport()) end
   add("")
   add("--- Log (newest last) ---")
   for _, line in ipairs((HandiworkDB and HandiworkDB.log) or {}) do add(line) end

@@ -6,25 +6,37 @@ Download the newest zip from Releases and unzip it into
 
 Open it from the minimap button (right-click for the debug log) or the add-on button by the minimap.
 
-## Tabs (0.2.0)
+## Tabs (0.3.0)
 
 **Tracking:** keeps your gathering tracking turned on.
 - Picks it from your professions on its own (Find Herbs for herbalists, Find Minerals for miners).
 - Turns it back on after login, death and combat.
 - Druids can pick a different tracking for Cat Form, and it swaps as you shift.
-- If you turn on some other tracking yourself, Handiwork leaves it alone until it's cleared.
+- Options along the bottom: minimap button, skill bar, alerts, Learn all at trainers.
 
-**Characters:** every character you've logged in, with each profession's skill bar and how many
-recipes are known and still to learn.
+**Characters:** every character you've logged in, with each profession's skill bar, recipes known and
+still to learn, when the next rank is ready to train, and how many recipes are waiting at the trainer.
 
-**Recipes:** pick a character and profession.
-- Skill-ups first: known recipes colored like the game (orange, yellow, green, gray), with reagents
-  and how many you can make from your bags and bank.
-- Not learned yet: every missing recipe with the game's own "where to get it" text.
-- Hover a recipe for the item and its reagents.
+**Recipes:** pick a character and profession. Skill-up colors, reagents, how many you can make,
+and every missing recipe with the game's own "where to get it" text.
+
+**Planner:** every recipe your characters know.
+- Sort by skill-ups (with what each point costs), by profit, or by name.
+- +1 / +5 adds to the crafting queue (all professions in one queue).
+- Craft next makes the first thing you can make right now (open that profession's window first).
+- Shopping list for the whole queue: what you need, what your characters hold, what to buy, and the cost.
+- Send to Auctionator makes a "Handiwork queue" shopping list at the auction house.
+
+**Smelting:** smelt or sell? Compares ore and bar prices for everything your miners can smelt,
+counts the ore on all your characters, and flags smelts that still give skill-ups.
 
 **Cooldowns:** transmutes and other recipe cooldowns, plus long spell cooldowns
 (Repair All, camp features, the Legacy skill bump), for every character, with time left.
+
+**Also:** a small skill bar with points gained this session, alerts when a cooldown is ready or
+you have everything for something in the queue, and a Learn all button at profession trainers.
+
+Optional: **Auctionator** for auction prices, **Stashwise** (0.4.4 or newer) to count every character.
 
 ## Good to know
 - Log in each character once so it shows up.

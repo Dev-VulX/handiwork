@@ -1,14 +1,19 @@
 ## Interface: 16001
 ## Title: Handiwork
-## Notes: Your professions on every character: tracking, skill levels, recipes and cooldowns.
+## Notes: Your professions on every character: tracking, recipes, a crafting queue and shopping list, smelt or sell, cooldowns and alerts.
 ## Author: Dave
-## Version: 0.2.1
+## Version: 0.3.0
 ## SavedVariables: HandiworkDB
 ## SavedVariablesPerCharacter: HandiworkCharDB
 ## IconTexture: Interface\Icons\Trade_Herbalism
+## OptionalDeps: Auctionator, Stashwise
 ## AddonCompartmentFunc: Handiwork_OnCompartmentClick
 
 Debug.lua
 Data.lua
+Market.lua
 Tracking.lua
 UI.lua
+Planner.lua
+Smelting.lua
+Extras.lua

@@ -118,10 +118,14 @@ local function List(parent, rowHeight, build, fill)
   return L
 end
 
+-- The other tab files (Planner, Smelting) build with the same pieces.
+HW.ui = { MakeFrame = MakeFrame, Text = Text, Button = Button, Dropdown = Dropdown, List = List,
+  TimeLeft = TimeLeft, DIFF = DIFF, GOLD = GOLD }
+
 -- ---------------- main window
 
 local win, panels, tabs = nil, {}, {}
-local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Cooldowns" }
+local TAB_NAMES = { "Tracking", "Characters", "Recipes", "Planner", "Smelting", "Cooldowns" }
 
 local function ShowTab(i)
   HandiworkDB.tab = i
@@ -134,7 +138,7 @@ local BuildTracking, BuildCharacters, BuildRecipes, BuildCooldowns
 
 local function BuildWindow()
   win = MakeFrame("Frame", "HandiworkFrame", UIParent, { "ButtonFrameTemplate", "PortraitFrameTemplate", "BasicFrameTemplateWithInset" })
-  win:SetSize(600, 500)
+  win:SetSize(720, 520)
   win:SetPoint("CENTER")
   win:SetFrameStrata("HIGH")
   win:SetToplevel(true)
@@ -198,7 +202,9 @@ local function BuildWindow()
   BuildTracking(panels[1])
   BuildCharacters(panels[2])
   BuildRecipes(panels[3])
-  BuildCooldowns(panels[4])
+  HW.BuildPlanner(panels[4])
+  HW.BuildSmelting(panels[5])
+  BuildCooldowns(panels[6])
 
   -- always-there buttons at the bottom
   local dbg = Button(win, "Debug log", 100)
@@ -288,12 +294,32 @@ function BuildTracking(p)
     HW:UpdateMinimapButton()
   end)
   trk.mm = mm
+
+  -- more options on the same row
+  trk.opts = {}
+  local prev = mmText
+  for _, o in ipairs({
+    { "skillBar", "Skill bar", function() HW:UpdateSkillBar() end },
+    { "alerts", "Alerts", nil },
+    { "learnAll", "Learn all at trainers", nil },
+  }) do
+    local cb = MakeFrame("CheckButton", nil, p, { "UICheckButtonTemplate" })
+    cb:SetSize(24, 24)
+    cb:SetPoint("LEFT", prev, "RIGHT", 14, 0)
+    local t = Text(p, "GameFontHighlightSmall")
+    t:SetPoint("LEFT", cb, "RIGHT", 0, 0)
+    t:SetText(o[2])
+    cb:SetScript("OnClick", function(self) HW:SetOpt(o[1], self:GetChecked() and true or false); if o[3] then o[3]() end end)
+    trk.opts[o[1]] = cb
+    prev = t
+  end
 end
 
 local function RefreshTracking()
   local s = HW.TrackingSettings()
   trk.auto:SetChecked(s.auto)
   trk.mm:SetChecked(not HandiworkDB.hideMinimap)
+  for key, cb in pairs(trk.opts) do cb:SetChecked(HW:Opt(key, true)) end
   trk.colCat:SetShown(HW:IsDruid())
   local list = HW:TrackingList()
   trk.list:SetData(list)
@@ -348,10 +374,15 @@ function BuildCharacters(p)
       local nk, nm = 0, 0
       for _ in pairs(d.c.recipes[d.line] or {}) do nk = nk + 1 end
       for _ in pairs(d.c.missing[d.line] or {}) do nm = nm + 1 end
+      local extra = ""
+      local nr = HW.NextRank and HW:NextRank(pf, d.c.level)
+      if nr and nr.ready then extra = "  |cffffd100train " .. nr.name .. "|r" end
+      local tr = d.c.atTrainer and d.c.atTrainer[d.line]
+      if tr and tr.n > 0 then extra = extra .. ("  |cff40ff40%d at trainer|r"):format(tr.n) end
       if d.c.recipes[d.line] then
-        r.note:SetText(("%d known, %d to learn"):format(nk, nm))
+        r.note:SetText(("%d known, %d to learn"):format(nk, nm) .. extra)
       elseif pf.kind == "primary" or pf.kind == "cooking" or pf.kind == "firstaid" then
-        r.note:SetText("open its window once")
+        r.note:SetText("open its window once" .. extra)
       else
         r.note:SetText("")
       end
@@ -585,7 +616,8 @@ end
 
 -- ---------------- refresh
 
-local REFRESH = { RefreshTracking, RefreshCharacters, RefreshRecipes, RefreshCooldowns }
+local REFRESH = { RefreshTracking, RefreshCharacters, RefreshRecipes,
+  function() HW.RefreshPlanner() end, function() HW.RefreshSmelting() end, RefreshCooldowns }
 function HW:RefreshUI()
   if not win or not win:IsShown() then return end
   local i = HandiworkDB.tab or 1
