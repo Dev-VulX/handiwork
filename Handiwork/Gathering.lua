@@ -65,7 +65,8 @@ end
 local lastNode = { name = nil, at = 0 }
 
 local function AddNodeLine(tt, name)
-  if not name or name == "" then return end
+  if issecretvalue and issecretvalue(name) then return end
+  if type(name) ~= "string" or name == "" then return end
   local key = name:lower():gsub("^%s+", ""):gsub("%s+$", "")
   local need = NODES[key]
   local kind = NodeKind(key)
@@ -103,7 +104,9 @@ local function ScanTooltipLines(tt)
   for i = 1, math.min(tt:NumLines() or 0, 6) do
     local fs = _G[name .. "TextLeft" .. i]
     local text = fs and fs:GetText()
-    if text then
+    -- 0.5.3: minimap tooltips can be secret in Forever (a player's name, say); skip those lines
+    if issecretvalue and issecretvalue(text) then text = nil end
+    if type(text) == "string" then
       for part in text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("[^\n]+") do
         if NODES[part:lower()] then AddNodeLine(tt, part) return end
       end
