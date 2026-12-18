@@ -6,7 +6,7 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.5.1"
+HW.VERSION = "0.5.2"
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")
@@ -32,6 +32,7 @@ local pending = {}
 function HW:Log(msg)
   if type(msg) == "string" and msg:find("^ERROR") then local R = _G.DevVulxErrors; if R and R.Caught then pcall(R.Caught, "Handiwork", msg) end end
   local line = date("%m-%d %H:%M:%S") .. "  " .. tostring(msg)
+  do local R = _G.DevVulxErrors; if R and R.Note then pcall(R.Note, "Handiwork", line) end end
   if HandiworkDB and HandiworkDB.log then
     local log = HandiworkDB.log
     log[#log + 1] = line
