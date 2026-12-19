@@ -6,7 +6,7 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.5.2"
+HW.VERSION = "0.5.4"
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")

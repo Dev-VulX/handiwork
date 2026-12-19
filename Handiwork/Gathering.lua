@@ -85,11 +85,19 @@ local function AddNodeLine(tt, name)
   tt:Show()
 end
 
+-- 0.5.4: in Forever 1.60.1 the unit a tooltip hands back can be a secret value, and so can
+-- the answers about it; any secret means we just leave the skinning line off.
+local function Secret(v) return issecretvalue and issecretvalue(v) end
 local function AddSkinLine(tt, unit)
-  if not unit or not UnitExists(unit) or not UnitIsDead(unit) then return end
-  local ctype = UnitCreatureType and UnitCreatureType(unit)
+  if Secret(unit) then unit = "mouseover" end
+  if not unit then return end
+  local ok, exists, dead, ctype, level = pcall(function()
+    return UnitExists(unit), UnitIsDead(unit), UnitCreatureType and UnitCreatureType(unit), UnitLevel(unit)
+  end)
+  if not ok or Secret(exists) or Secret(dead) or Secret(ctype) or Secret(level) then return end
+  if not exists or not dead then return end
   if ctype ~= "Beast" and ctype ~= "Dragonkin" then return end
-  local need = HW:SkinningFor(UnitLevel(unit))
+  local need = HW:SkinningFor(level)
   if not need then return end
   local have = HW:GatherSkill("skinning")
   local r, g, b = SkillColor(need, have)
