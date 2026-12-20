@@ -2,7 +2,7 @@
 ## Title: Handiwork
 ## Notes: Your professions on every character: tracking, recipes, a crafting queue and shopping list, leveling routes, smelt or sell, gathering stats, disenchanting, fishing and gadget bars, cooldowns and alerts.
 ## Author: Dave
-## Version: 0.5.4
+## Version: 0.6.0
 ## SavedVariables: HandiworkDB, HandiworkErrors
 ## SavedVariablesPerCharacter: HandiworkCharDB
 ## IconTexture: Interface\Icons\Trade_Herbalism
@@ -10,6 +10,8 @@
 ## AddonCompartmentFunc: Handiwork_OnCompartmentClick
 
 ErrorRecorder.lua
+Skin.lua
+Look.lua
 Debug.lua
 Data.lua
 Market.lua

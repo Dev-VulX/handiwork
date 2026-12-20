@@ -6,7 +6,12 @@ local ADDON, HW = ...
 HW = HW or {}
 _G.Handiwork = HW
 
-HW.VERSION = "0.5.4"
+do -- read from the .toc so the log and the errors list always agree
+  local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  local ok, v = false, nil
+  if get then ok, v = pcall(get, ADDON or "Handiwork", "Version") end
+  HW.VERSION = (ok and type(v) == "string" and v ~= "") and v or "?"
+end
 HW.LOG_MAX = 400
 
 local f = CreateFrame("Frame")
