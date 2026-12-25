@@ -1,7 +1,7 @@
 -- Handiwork: gathering.
 --   Tooltips:  herb and ore nodes show the skill they need, colored against your skill
---              (red = can't, then orange, yellow, green, gray like recipes). Dead beasts show
---              the Skinning they need. Works on the world and on minimap blips.
+--              (red = can't, then orange, yellow, green, gray like recipes). Beasts, alive or dead,
+--              show the Skinning they need. Works on the world and on minimap blips.
 --   Session:   nodes gathered, per hour, what came out of them and what it's worth, gold per hour.
 --   Zones:     remembers what you've gathered in each zone, so the tab can say what's here.
 --   Needs:     the gathered items your crafting queue still needs, and where you've found them.
@@ -62,6 +62,19 @@ function HW:SkinningFor(level)
   return level * 5
 end
 
+-- 0.7.1: the skill where a beast turns yellow, green and gray. Same steps as SkillColor above.
+-- Colors you've already passed are left out. nil when you can't skin it yet or it's gray.
+local TURNS = { { 25, "ffff00", "Yellow" }, { 50, "40bf40", "Green" }, { 100, "8c8c8c", "Gray" } }
+function HW:SkinTurns(need, have)
+  if not need or not have or have < need then return nil end
+  local out = {}
+  for _, t in ipairs(TURNS) do
+    if have < need + t[1] then out[#out + 1] = ("|cff%s%s at %d|r"):format(t[2], t[3], need + t[1]) end
+  end
+  if #out == 0 then return nil end
+  return table.concat(out, ", ")
+end
+
 local lastNode = { name = nil, at = 0 }
 
 local function AddNodeLine(tt, name)
@@ -88,6 +101,8 @@ end
 -- 0.5.4: in Forever 1.60.1 the unit a tooltip hands back can be a secret value, and so can
 -- the answers about it; any secret means we just leave the skinning line off.
 local function Secret(v) return issecretvalue and issecretvalue(v) end
+-- 0.7.1: beasts you can't skin. Only used on live ones, to keep the line off them.
+local NO_SKIN = { Spider = true, Crab = true, Scorpid = true, Owl = true, ["Carrion Bird"] = true }
 local function AddSkinLine(tt, unit)
   if Secret(unit) then unit = "mouseover" end
   if not unit then return end
@@ -95,13 +110,22 @@ local function AddSkinLine(tt, unit)
     return UnitExists(unit), UnitIsDead(unit), UnitCreatureType and UnitCreatureType(unit), UnitLevel(unit)
   end)
   if not ok or Secret(exists) or Secret(dead) or Secret(ctype) or Secret(level) then return end
-  if not exists or not dead then return end
+  if not exists then return end
   if ctype ~= "Beast" and ctype ~= "Dragonkin" then return end
   local need = HW:SkinningFor(level)
   if not need then return end
   local have = HW:GatherSkill("skinning")
+  if not dead then   -- alive: only for skinners, and never on somebody's pet
+    if not have then return end
+    local ok2, owned, family = pcall(function()
+      return UnitPlayerControlled and UnitPlayerControlled(unit), UnitCreatureFamily and UnitCreatureFamily(unit)
+    end)
+    if not ok2 or Secret(owned) or Secret(family) or owned or (family and NO_SKIN[family]) then return end
+  end
   local r, g, b = SkillColor(need, have)
   tt:AddLine(("Skinning %d%s"):format(need, have and ("  (you: " .. have .. ")") or ""), r, g, b)
+  local turns = HW:SkinTurns(need, have)
+  if turns then tt:AddLine(turns, 0.8, 0.8, 0.8) end
   tt:Show()
 end
 

@@ -67,3 +67,4 @@ World maps and farm routes (Gather Forever), guild crafter list (Last Watch add-
 | Joins Test all with Last Watch, Tendwell and Stashwise | built |
 | Keys have their own Handiwork section in Keybindings | built |
 | Item tooltips say when the guild bank has it (needs Last Watch) | built |
+| 0.7.1: beasts, alive or dead, say the Skinning they need and where they turn yellow, green and gray | built |

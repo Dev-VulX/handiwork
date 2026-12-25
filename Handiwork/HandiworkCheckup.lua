@@ -30,6 +30,13 @@ local function Steps()
   Add("Shopping list", function() return #HW:ShoppingList() .. " things on it" end)
   Add("Smelting", function() return #HW:SmeltList() .. " bars" end)
   Add("Gathering", function() return HW:GatherReport() end)
+  Add("Skinning colors", function()
+    local have = HW:GatherSkill("skinning")
+    if not have then return "SKIP", "this character doesn't have Skinning" end
+    local lv = have < 100 and math.floor(have / 10) + 10 or math.floor(have / 5)
+    local need = HW:SkinningFor(lv)
+    return "level " .. lv .. " needs " .. need .. ": " .. tostring(HW:SkinTurns(need, have))
+  end)
   Add("Bars", function() return HW:BarsReport() end)
   local tab
   Add("Window opens", function()
