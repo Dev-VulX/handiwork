@@ -23,7 +23,10 @@ local function Steps()
   Add("Cooldowns", function() HW:ScanSpellCooldowns() end)
   Add("Tracking", function() return HW:TrackingReport() end)
   Add("Prices and counts", function() return HW:MarketReport() end)
-  Add("Last Watch", function() return HW:HasLastWatch() and "connected: shows what's in the guild bank" or "SKIP", "Last Watch isn't on" end)
+  Add("Last Watch", function() 
+    if not HW:HasLastWatch() then return "SKIP", "Last Watch isn't on" end
+    return "connected: shows what's in the guild bank"
+  end)
   Add("Shopping list", function() return #HW:ShoppingList() .. " things on it" end)
   Add("Smelting", function() return #HW:SmeltList() .. " bars" end)
   Add("Gathering", function() return HW:GatherReport() end)
