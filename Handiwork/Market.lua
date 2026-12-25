@@ -16,6 +16,15 @@ function HW:HasStashwise()
   return StashwiseAPI and StashwiseAPI.ItemCount and true or false
 end
 
+-- Last Watch: how many of something are in the guild bank, there for the asking. 0 when it isn't on or hasn't seen the bank.
+function HW:HasLastWatch() local L = _G.LastWatch; return type(L) == "table" and L.Bank and L.Bank.OnHand and true or false end
+function HW:GuildBankHas(itemID)
+  if not itemID or not self:HasLastWatch() then return 0 end
+  local ok, n = pcall(_G.LastWatch.Bank.OnHand, itemID)
+  if not ok then self:Log("ERROR asking Last Watch: " .. tostring(n)) end
+  return ok and type(n) == "number" and n or 0
+end
+
 local function SellPrice(itemID)
   local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
   if not get then return nil end
@@ -109,6 +118,8 @@ function HW:AddHolderLines(tt, itemID)
     tt:AddDoubleLine(self.ClassColored and self.ClassColored(h.name, h.class) or h.name,
       h.total .. (#where > 0 and ("  (" .. table.concat(where, ", ") .. ")") or ""), 1, 1, 1, 1, 1, 1)
   end
+  local gb = self:GuildBankHas(itemID)
+  if gb > 0 then tt:AddLine("The guild bank has " .. gb .. ". Ask for it in Last Watch.", 0.25, 1, 0.25, true) end
   if not all then tt:AddLine("Install Stashwise to count all your characters.", 0.6, 0.6, 0.6, true) end
 end
 

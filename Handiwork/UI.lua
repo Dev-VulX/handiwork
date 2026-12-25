@@ -685,7 +685,7 @@ function HW:ToggleDebug()
 
     local hint = Text(dbgWin, "GameFontHighlightSmall", 0.8, 0.8, 0.8)
     hint:SetPoint("TOPLEFT", 16, -30)
-    hint:SetText("It's all selected: press Ctrl+C to copy, then paste it to Claude.")
+    hint:SetText("It's all selected: press Ctrl+C to copy.")
 
     local sf = MakeFrame("ScrollFrame", nil, dbgWin, { "UIPanelScrollFrameTemplate", "ScrollFrameTemplate" })
     sf:SetPoint("TOPLEFT", 14, -48)

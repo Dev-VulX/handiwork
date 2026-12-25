@@ -60,3 +60,10 @@ recipe pages show the classic single recipe (Alchemy 225).
 
 ## Left out on purpose
 World maps and farm routes (Gather Forever), guild crafter list (Last Watch add-on), auction scanning (Auctionator).
+
+## 0.7.0 (branch "connect", not released)
+| Feature | Status |
+|---|---|
+| Joins Test all with Last Watch, Tendwell and Stashwise | built |
+| Keys have their own Handiwork section in Keybindings | built |
+| Item tooltips say when the guild bank has it (needs Last Watch) | built |
