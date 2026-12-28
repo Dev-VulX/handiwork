@@ -322,6 +322,10 @@ function BuildTracking(p)
     trk.opts[o[1]] = cb
     prev = t
   end
+  if DevVulxErrors and DevVulxErrors.ShareSwitch then
+    trk.share = DevVulxErrors.ShareSwitch(p, "Handiwork", "Send errors to the author", "GameFontHighlightSmall")
+    trk.share:SetPoint("TOPRIGHT", -170, -2)
+  end
 end
 
 local function RefreshTracking()
