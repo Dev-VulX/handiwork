@@ -8,6 +8,7 @@ local PREFIXES = {
   Handiwork  = { "Handiwork", "DevVulx" },
   SeeYouSoon = { "SeeYouSoon", "DevVulx" },
   ChatScribe = { "DevVulx" },
+  Worthwhile = { "Worthwhile", "DevVulx" },
 }
 local K = _G.DevVulxSkin
 if not K or not K.Register then return end
