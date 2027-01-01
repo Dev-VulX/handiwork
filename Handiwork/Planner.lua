@@ -11,6 +11,7 @@ local P = { line = "all", sort = "skillups", search = "" }
 local SORTS = {
   { text = "Skill-ups first", value = "skillups" },
   { text = "Best profit", value = "profit" },
+  { text = "Best profit, every recipe", value = "profitall" },
   { text = "Name", value = "name" },
 }
 
@@ -54,7 +55,7 @@ function HW:ShoppingList()
   local out = {}
   for _, id in ipairs(order) do
     local have, holders, all = self:Have(id)
-    local price = self:Price(id)
+    local price = self:BuyPrice(id)
     local buy = math.max(0, need[id] - have)
     out[#out + 1] = { id = id, need = need[id], have = have, holders = holders, all = all, buy = buy, price = price }
   end
@@ -110,17 +111,18 @@ function HW.BuildPlanner(p)
     r.line2:SetJustifyH("LEFT"); r.line2:SetWordWrap(false)
     r.add1 = Button(r, "+1", 30); r.add1:SetPoint("RIGHT", -34, 0)
     r.add5 = Button(r, "+5", 30); r.add5:SetPoint("RIGHT", -2, 0)
-    r.add1:SetScript("OnClick", function() HW:QueueAdd(r.data.id, 1) end)
-    r.add5:SetScript("OnClick", function() HW:QueueAdd(r.data.id, 5) end)
-    r:SetScript("OnClick", function(self) HW:QueueAdd(self.data.id, 1) end)
+    r.add1:SetScript("OnClick", function() if r.data.who then HW:QueueAdd(r.data.id, 1) end end)
+    r.add5:SetScript("OnClick", function() if r.data.who then HW:QueueAdd(r.data.id, 5) end end)
+    r:SetScript("OnClick", function(self) if self.data.who then HW:QueueAdd(self.data.id, 1) end end)
     r:SetScript("OnEnter", function(self) HW:RecipeTooltip(self, self.data) end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end, function(r, d)
-    r.icon:SetTexture(d.r.icon or 134400)
+    r.icon:SetTexture(d.r.icon or (d.r.out and HW:ItemIcon(d.r.out)) or 134400)
+    r.add1:SetShown(d.who ~= nil); r.add5:SetShown(d.who ~= nil)   -- can't queue what nobody knows
     local col = U.DIFF[d.diff] or U.DIFF[3]
     r.name:SetText(d.r.name or ("recipe " .. d.id))
     r.name:SetTextColor(col[1], col[2], col[3])
-    local who = HW.ClassColored(d.who.name, d.who.class)
+    local who = d.who and HW.ClassColored(d.who.name, d.who.class) or ("|cff999999" .. (d.prof or "Not learned") .. "|r")
     if P.sort == "skillups" then
       local chance = HW.SKILLUP_CHANCE[d.diff] or 0
       if chance == 0 then
@@ -131,7 +133,8 @@ function HW.BuildPlanner(p)
     else
       local profit = d.value and (d.value - d.cost)
       local pt = profit and ((profit >= 0 and "|cff40ff40+" or "|cffff5050") .. HW:Money(profit) .. "|r") or "|cff888888no sale price|r"
-      r.line2:SetText(who .. "  costs " .. HW:Money(d.cost) .. "  " .. pt)
+      local sells = d.sold and (d.sold >= 1 and ("  |cffaaaaaa%d sold a day|r"):format(math.floor(d.sold + 0.5)) or "  |cffff9040rarely sells|r") or ""
+      r.line2:SetText(who .. "  " .. pt .. (d.complete and "" or " |cff888888(some prices missing)|r") .. sells)
     end
   end)
   P.recipes.frame:SetPoint("TOPLEFT", 0, -58)
@@ -259,8 +262,19 @@ function HW:RecipeTooltip(owner, d)
   local value = self:CraftValue(r)
   GameTooltip:AddLine(" ")
   GameTooltip:AddDoubleLine("Reagents cost", self:Money(cost) .. (complete and "" or " +?"), 1, 0.82, 0, 1, 1, 1)
-  GameTooltip:AddDoubleLine("Sells for", self:Money(value), 1, 0.82, 0, 1, 1, 1)
-  if not self:HasAuctionator() then GameTooltip:AddLine("Install Auctionator and scan for auction prices.", 0.6, 0.6, 0.6, true) end
+  GameTooltip:AddDoubleLine("You'd get, after any auction cut", self:Money(value), 1, 0.82, 0, 1, 1, 1)
+  if value then
+    local pr = value - cost
+    GameTooltip:AddDoubleLine("Profit", self:Money(pr), 1, 0.82, 0, pr >= 0 and 0.25 or 1, pr >= 0 and 1 or 0.3, 0.25)
+  end
+  local st = self:MarketStats(r.out)
+  if st then
+    if st.avg then GameTooltip:AddDoubleLine(("Usual price (%d days)"):format(st.days or 14), self:Money(st.avg), 1, 0.82, 0, 1, 1, 1) end
+    if st.low and st.high then GameTooltip:AddDoubleLine("Low and high", self:Money(st.low) .. "  to  " .. self:Money(st.high), 1, 0.82, 0, 1, 1, 1) end
+    if st.trend then GameTooltip:AddDoubleLine("Price is", st.trend == "up" and "rising" or st.trend == "down" and "falling" or "steady", 1, 0.82, 0, 1, 1, 1) end
+    if st.sold then GameTooltip:AddDoubleLine("Sells about", ("%.1f a day"):format(st.sold), 1, 0.82, 0, 1, 1, 1) end
+  end
+  if not self:Worthwhile() and not self:HasAuctionator() then GameTooltip:AddLine("Install Auctionator and scan for auction prices.", 0.6, 0.6, 0.6, true) end
   GameTooltip:Show()
 end
 
@@ -283,14 +297,34 @@ function HW.RefreshPlanner()
     end
   end
   local data = {}
+  local byProfit = P.sort == "profit" or P.sort == "profitall"
+  local function Add(id, r, b, prof)
+    local cost, complete = HW:CraftCost(r)
+    local value = HW:CraftValue(r)
+    local st = byProfit and HW:MarketStats(r.out)
+    data[#data + 1] = { id = id, r = r, diff = b and b.diff or 3, who = b and b.who, prof = prof, cost = cost, complete = complete,
+      value = value, profit = value and (value - cost) or nil, sold = st and st.sold }
+  end
+  local function Matches(name) return P.search == "" or (name or ""):lower():find(P.search, 1, true) end
+  local made = {}   -- items someone can already make
+  for id in pairs(best) do local r = HandiworkDB.recipes[id]; if r and r.out then made[r.out] = true end end
   for id, b in pairs(best) do
     local r = HandiworkDB.recipes[id]
     if r and not r.gather and r.reagents and #r.reagents > 0
-      and (P.search == "" or (r.name or ""):lower():find(P.search, 1, true)) then
-      local cost, complete = HW:CraftCost(r)
-      local value = HW:CraftValue(r)
-      data[#data + 1] = { id = id, r = r, diff = b.diff, who = b.who, cost = cost, complete = complete, value = value,
-        profit = value and (value - cost) or nil }
+      and Matches(r.name) then
+      Add(id, r, b)
+    end
+  end
+  local every = P.sort == "profitall" and HW:AllRecipes()
+  if every then
+    local only   -- the picked profession's name
+    if P.line ~= "all" then
+      for _, c in ipairs(HW:Characters()) do local pf = c.profs and c.profs[P.line]; if pf and pf.name then only = pf.name end end
+    end
+    for _, e in ipairs(every) do   -- matched by what they make; the data's recipe numbers aren't the game's
+      if e.item and not made[e.item] and e.r and #e.r > 0 and (not only or only == e.prof) and Matches(e.name) then
+        Add("all" .. tostring(e.id), { name = e.name, out = e.item, outMin = e.qty, outMax = e.qty, reagents = e.r }, nil, e.prof)
+      end
     end
   end
   table.sort(data, function(a, b)
@@ -301,7 +335,10 @@ function HW.RefreshPlanner()
         local pa, pb = a.cost / ca, b.cost / cb
         if pa ~= pb then return pa < pb end
       end
-    elseif P.sort == "profit" then
+    elseif byProfit then
+      if a.complete ~= b.complete then return a.complete end            -- a guess never outranks a real number
+      local da, db = a.sold and a.sold < 1 or false, b.sold and b.sold < 1 or false
+      if da ~= db then return db end                                    -- nor does something nobody buys
       if (a.profit ~= nil) ~= (b.profit ~= nil) then return a.profit ~= nil end
       if a.profit and a.profit ~= b.profit then return a.profit > b.profit end
     end
@@ -311,7 +348,8 @@ function HW.RefreshPlanner()
   if #data == 0 then
     P.info:SetText("Open each profession window once so Handiwork can read your recipes.")
   else
-    P.info:SetText(#data .. " recipes." .. (HW:HasAuctionator() and "" or " No Auctionator: vendor prices."))
+    P.info:SetText(#data .. " recipes." .. (P.sort == "profitall" and not every and " Every recipe needs Worthwhile's market data."
+      or (HW:Worthwhile() or HW:HasAuctionator()) and "" or " No Auctionator: vendor prices."))
   end
 
   -- queue

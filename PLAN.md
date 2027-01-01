@@ -68,3 +68,11 @@ World maps and farm routes (Gather Forever), guild crafter list (Last Watch add-
 | Keys have their own Handiwork section in Keybindings | built |
 | Item tooltips say when the guild bank has it (needs Last Watch) | built |
 | 0.7.1: beasts, alive or dead, say the Skinning they need and where they turn yellow, green and gray | built |
+
+## 0.8.0 (branch "market-data", not released)
+| Feature | Status |
+|---|---|
+| Prices and price history come from Worthwhile when it's on (WorthwhileAPI) | built |
+| Profit counts the 5% auction cut, vendor-sold reagents and the usual price, not a one-off listing | built |
+| Best profit, every recipe: all professions, learned or not | built |
+| Recipe tooltips: usual price, low and high, rising or falling, sold a day | built |

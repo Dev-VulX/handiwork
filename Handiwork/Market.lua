@@ -1,5 +1,6 @@
 -- Handiwork: prices and counts, shared by the Planner and Smelting tabs.
---   Prices: Auctionator's last scan when it's installed (optional), else the vendor price.
+--   Prices: Worthwhile's market data when it's installed (optional; it owns the prices and the
+--           price history), else Auctionator's last scan, else the vendor price.
 --   Counts: every character's bags, bank and mail when Stashwise is installed (optional),
 --           else this character's bags and bank.
 
@@ -14,6 +15,32 @@ end
 
 function HW:HasStashwise()
   return StashwiseAPI and StashwiseAPI.ItemCount and true or false
+end
+
+-- Worthwhile: the market data. WorthwhileAPI version 1 or later:
+--   Price(id)    -> what it sells for at the auction house now, copper each, or nil
+--   BuyPrice(id) -> the cheapest way to get one (a vendor that sells it, or the auction house), or nil
+--   Stats(id)    -> { avg, low, high, sold (a day), days, trend = "up"/"down"/"steady" }, or nil
+--   Recipes()    -> every recipe in the game: { { id, name, prof, item, qty, r = { { id, n } } } }, or nil
+local wwLogged = {}
+function HW:Worthwhile()
+  local W = _G.WorthwhileAPI
+  if type(W) == "table" and (tonumber(W.VERSION) or 0) >= 1 then return W end
+end
+local function AskWorthwhile(fn, ...)
+  local W = HW:Worthwhile()
+  if not W or type(W[fn]) ~= "function" then return nil end
+  local ok, v = pcall(W[fn], ...)
+  if ok then return v end
+  if not wwLogged[fn] then wwLogged[fn] = true; HW:Log("ERROR asking Worthwhile for " .. fn .. ": " .. tostring(v)) end
+end
+function HW:MarketStats(itemID)
+  local s = itemID and AskWorthwhile("Stats", itemID)
+  return type(s) == "table" and s or nil
+end
+function HW:AllRecipes()
+  local t = AskWorthwhile("Recipes")
+  return type(t) == "table" and t or nil
 end
 
 -- Last Watch: how many of something are in the guild bank, there for the asking. 0 when it isn't on or hasn't seen the bank.
@@ -36,7 +63,10 @@ HW.VendorSellPrice = SellPrice
 -- Auction price in copper, or nil.
 local ahLogged
 function HW:AHPrice(itemID)
-  if not itemID or not self:HasAuctionator() then return nil end
+  if not itemID then return nil end
+  local w = AskWorthwhile("Price", itemID)
+  if type(w) == "number" and w > 0 then return w end
+  if not self:HasAuctionator() then return nil end
   local ok, p = pcall(Auctionator.API.v1.GetAuctionPriceByItemID, CALLER, itemID)
   if ok and type(p) == "number" and p > 0 then return p end
   if not ok and not ahLogged then ahLogged = true; self:Log("Auctionator price lookup failed: " .. tostring(p)) end
@@ -49,6 +79,13 @@ function HW:Price(itemID)
   local v = SellPrice(itemID)
   if v then return v, "vendor" end
   return nil
+end
+
+-- What getting one costs: a vendor that sells it, or the auction house, whichever is cheaper.
+function HW:BuyPrice(itemID)
+  local w = itemID and AskWorthwhile("BuyPrice", itemID)
+  if type(w) == "number" and w > 0 then return w end
+  return (self:Price(itemID))
 end
 
 -- How many you hold. Returns total, holders list ({name, class, total, bags, bank, mail}), allAlts.
@@ -137,17 +174,26 @@ end
 function HW:CraftCost(r)
   local cost, complete = 0, true
   for _, rg in ipairs(r.reagents or {}) do
-    local p = self:Price(rg[1])
+    local p = self:BuyPrice(rg[1])
     if p then cost = cost + p * rg[2] else complete = false end
   end
   return cost, complete
 end
 
--- What one craft sells for at the auction house (or vendor). nil if unknown.
+-- What one craft puts in your pocket: the auction price after the 5% cut, or the vendor if that's more.
+-- With Worthwhile's history, a price above its usual one counts as the usual one, so one silly
+-- listing can't make a recipe look like a moneymaker. nil if unknown.
+HW.AH_KEEP = 0.95
 function HW:CraftValue(r)
   if not r.out then return nil end
-  local p = self:Price(r.out)
-  if p then return p * self:MadePer(r) end
+  local ah, best = self:AHPrice(r.out), SellPrice(r.out)
+  if ah then
+    local st = self:MarketStats(r.out)
+    if st and st.avg and st.avg > 0 then ah = math.min(ah, st.avg) end
+    ah = ah * self.AH_KEEP
+    if not best or ah > best then best = ah end
+  end
+  return best and best * self:MadePer(r)
 end
 
 -- Chance of a skill point by recipe color (orange, yellow, green, gray).
@@ -168,8 +214,9 @@ function HW:MarketReport()
   local q = HandiworkDB.queue or {}
   local nq = 0
   for _, e in ipairs(q) do nq = nq + (e.n or 0) end
-  return ("Prices: Auctionator %s.  Counts: Stashwise %s.  Queue: %d recipes, %d crafts.  Recipes saved: %d.")
-    :format(self:HasAuctionator() and "yes" or "no",
+  return ("Prices: Worthwhile %s, Auctionator %s.  Counts: Stashwise %s.  Queue: %d recipes, %d crafts.  Recipes saved: %d.")
+    :format(self:Worthwhile() and ("yes (API " .. tostring(self:Worthwhile().VERSION) .. ", " .. #(self:AllRecipes() or {}) .. " recipes)") or "no",
+      self:HasAuctionator() and "yes" or "no",
       self:HasStashwise() and ("yes (API " .. tostring(StashwiseAPI.VERSION) .. ")") or (StashwiseAPI and "too old, update Stashwise" or "no"),
       #q, nq, (function() local n = 0 for _ in pairs(HandiworkDB.recipes or {}) do n = n + 1 end return n end)())
 end

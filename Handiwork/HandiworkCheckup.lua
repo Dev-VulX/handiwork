@@ -23,6 +23,13 @@ local function Steps()
   Add("Cooldowns", function() HW:ScanSpellCooldowns() end)
   Add("Tracking", function() return HW:TrackingReport() end)
   Add("Prices and counts", function() return HW:MarketReport() end)
+  Add("Crafting profit", function()
+    if not HW:Worthwhile() then return "SKIP", "Worthwhile's market data isn't on" end
+    local n, priced = 0, 0
+    for _, e in ipairs(HW:AllRecipes() or {}) do n = n + 1; if e.item and HW:AHPrice(e.item) then priced = priced + 1 end end
+    if n == 0 then return false, "Worthwhile is on but has no recipes" end
+    return n .. " recipes, " .. priced .. " with an auction price"
+  end)
   Add("Last Watch", function() 
     if not HW:HasLastWatch() then return "SKIP", "Last Watch isn't on" end
     return "connected: shows what's in the guild bank"

@@ -49,7 +49,7 @@ local function CraftCosts(r, farm)
   local rank, real, complete = 0, 0, true
   for _, rg in ipairs(r.reagents or {}) do
     if not (farm and HW:IsFarmable(rg[1])) then
-      local p = HW:Price(rg[1])
+      local p = HW:BuyPrice(rg[1])
       if p then rank = rank + p * rg[2]; real = real + p * rg[2]
       else rank = rank + GUESS * rg[2]; complete = false end
     end
@@ -124,7 +124,7 @@ function HW:LevelRoute(c, line, target, farm, spare)
   for _, id in ipairs(order) do
     local have = self:Have(id)
     matList[#matList + 1] = { id = id, need = mats[id], have = have, buy = math.max(0, mats[id] - have),
-      farm = farm and self:IsFarmable(id), price = self:Price(id) }
+      farm = farm and self:IsFarmable(id), price = self:BuyPrice(id) }
   end
   table.sort(matList, function(a, b)
     if (a.buy > 0) ~= (b.buy > 0) then return a.buy > 0 end
